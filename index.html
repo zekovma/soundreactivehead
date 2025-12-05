@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Reactive Text</title>
+    <!-- Add the Google Fonts link for M+ 1 font -->
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: black;
+          background-image: url('https://cdn.glitch.global/4564aaed-9a05-4f7b-bc64-d6736bd6cba5/MOSHED-2025-3-11-17-30-9-ezgif.com-crop.gif?v=1743644731762'); /* Add your image URL here */
+            background-size: cover; /* This makes the image cover the whole screen */
+            background-position: center; /* This centers the background image */
+            background-repeat: no-repeat; /* This prevents the image from repeating */
+            overflow: hidden;
+            color: white;
+            font-size: 1.2em;
+            font-family: 'M PLUS 1', sans-serif; /* Apply the M+ 1 font */
+            margin: 0;
+        }
+        .word {
+            position: absolute;
+            white-space: nowrap;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.1s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="word">Poetry is in the streets.</div>
+    <div class="word">Boredom is counter-revolutionary.</div>
+
+    <script>
+        let words = document.querySelectorAll('.word');
+
+        // Access Microphone
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(stream => {
+                let audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                let analyser = audioContext.createAnalyser();
+                let source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+                analyser.fftSize = 256;
+                let dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                function animateText() {
+                    analyser.getByteFrequencyData(dataArray);
+                    let volume = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+
+                    // Move words based on the beat
+                    let moveAmount = (volume - 50) * 2; // Adjust sensitivity
+
+                    // Set the first word to move across the screen to the right
+                    words[0].style.transform = `translateY(-50%) translateX(${moveAmount}px)`;
+
+                    // Set the second word to move across the screen to the left (opposite direction)
+                    words[1].style.transform = `translateY(-70%) translateX(${-moveAmount}px)`;
+
+                    requestAnimationFrame(animateText);
+                }
+
+                animateText();
+            })
+            .catch(err => console.error('Microphone access denied:', err));
+    </script>
+</body>
+</html>
